@@ -5,7 +5,7 @@ A simple web app that lets you search for any city and see the current weather.
 
 ## Screenshots
 
-![Screenshot 1](screenshots/1.png)
+![Screenshot 1](london1.png)
 ![Screenshot 2](screenshots/2.png)
 
 
