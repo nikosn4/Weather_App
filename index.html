@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Weather App</title>
+    <!-- Essential libraries only: React, ReactDOM, Babel (for JSX), and Axios (for API calls) -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <!-- Very basic CSS just to make it readable -->
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+        .weather-container {
+            background-color: white;
+            padding: 20px 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            width: 300px;
+            text-align: center;
+        }
+        input {
+            padding: 8px;
+            margin-right: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 8px 12px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #ccc;
+        }
+        .error-message {
+            color: red;
+            margin-top: 10px;
+        }
+        .weather-info {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .temp {
+            font-size: 48px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+    const { useState } = React;
+
+    function App() {
+        const [city, setCity] = useState('');
+        const [weather, setWeather] = useState(null);
+        const [loading, setLoading] = useState(false);
+        const [error, setError] = useState(null);
+
+        const fetchWeather = async (e) => {
+            e.preventDefault();
+            // Basic validation
+            if (!city) return;
+
+            setLoading(true);
+            setError(null);
+            setWeather(null);
+
+            try {
+                // Sending request to our own backend server
+                const response = await axios.post('/api/weather', { city });
+                setWeather(response.data);
+            } catch (err) {
+                // Simple error handling
+                setError('Could not find that city. Please try again.');
+                console.error(err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        return (
+            <div className="weather-container">
+                <h1>Weather App</h1>
+
+                <form onSubmit={fetchWeather}>
+                    <input
+                        type="text"
+                        placeholder="Enter city..."
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                    />
+                    <button type="submit" disabled={loading}>
+                        {loading ? 'Loading...' : 'Search'}
+                    </button>
+                </form>
+
+                {error && <p className="error-message">{error}</p>}
+
+                {weather && (
+                    <div className="weather-info">
+                        <h2>{weather.location.name}, {weather.location.country}</h2>
+
+                        <div className="temp">
+                            {Math.round(weather.current.temp_c)}°C
+                        </div>
+
+                        <div>
+                            <img src={`https:${weather.current.condition.icon}`} alt="weather icon" />
+                            <p>{weather.current.condition.text}</p>
+                        </div>
+
+                        <p><strong>Humidity:</strong> {weather.current.humidity}%</p>
+                        <p><strong>Wind:</strong> {weather.current.wind_kph} km/h</p>
+                    </div>
+                )}
+            </div>
+        );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+</script>
+</body>
+</html>
